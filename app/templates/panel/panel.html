@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Admin Dashboard | {{ request.user.username }}</title>
+</head>
+
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <header class="bg-slate-900 text-white shadow-2xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-white text-sm"></i>
+                </div>
+                <h1 class="font-black tracking-tighter text-lg hidden sm:block">ADMIN <span class="text-blue-400">PORTFOLIO</span></h1>
+            </div>
+            
+            <div class="flex items-center gap-3 sm:gap-6">
+                <div class="text-right hidden xs:block">
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest leading-none">Usuario</p>
+                    <p class="text-sm font-bold text-blue-400">{{ request.user.username }}</p>
+                </div>
+                <form method="POST" action="{% url 'logout' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-400 p-2.5 sm:px-4 sm:py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border border-white/10">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 grid lg:grid-cols-3 gap-6 lg:gap-10">
+
+        <section class="lg:col-span-1 order-2 lg:order-1">
+            <div class="bg-white rounded-[2.5rem] shadow-sm p-6 sm:p-8 border border-slate-200">
+                <div class="flex items-center gap-4 mb-8 border-b border-slate-50 pb-6">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-xl">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h2 class="text-xl font-black text-slate-800 tracking-tight">Ajustes Perfil</h2>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="space-y-5">
+                    {% csrf_token %}
+
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="p-4 bg-emerald-50 text-emerald-700 rounded-2xl text-xs font-bold animate-pulse flex items-center gap-3">
+                            <i class="fas fa-check-circle"></i> {{ message }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">Nombre</label>
+                        {{ form_perfil.nombre }}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">Email</label>
+                            {{ form_perfil.email }}
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">Teléfono</label>
+                            {{ form_perfil.telefono }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">Sobre mí</label>
+                        {{ form_perfil.bio }}
+                        {% if form_perfil.bio.errors %}
+                            <p class="text-red-500 text-[10px] mt-2 font-bold">{{ form_perfil.bio.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">Foto de Perfil</label>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-200">
+                            {{ form_perfil.foto }}
+                        </div>
+                    </div>
+
+                    <button type="submit" name="actualizar_perfil"
+                        class="w-full bg-blue-600 text-white font-black py-4 rounded-2xl hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 active:scale-95 uppercase tracking-widest text-xs">
+                        Guardar Cambios
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="lg:col-span-2 order-1 lg:order-2">
+            <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Mis Proyectos</h2>
+                        <p class="text-slate-400 text-xs font-medium italic">Gestiona los trabajos que se muestran</p>
+                    </div>
+                    <a href="{% url 'crear_proyecto' %}"
+                        class="w-full sm:w-auto bg-slate-900 text-white px-8 py-3.5 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-blue-600 transition shadow-xl text-center">
+                        + Nuevo Proyecto
+                    </a>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50/50 text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] border-y border-slate-100">
+                            <tr>
+                                <th class="px-6 py-5">Proyecto</th>
+                                <th class="px-6 py-5 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for p in proyectos %}
+                            <tr class="group hover:bg-slate-50/80 transition-colors">
+                                <td class="px-6 py-6">
+                                    <div class="flex items-center gap-4">
+                                        {% if p.imagen %}
+                                        <img src="{{ p.imagen.url }}" class="w-12 h-12 rounded-xl object-cover shadow-sm hidden sm:block">
+                                        {% endif %}
+                                        <div>
+                                            <span class="font-black text-slate-700 block text-sm sm:text-base">{{ p.titulo }}</span>
+                                            <span class="text-[10px] text-slate-400 font-medium truncate max-w-[150px] block">{{ p.url|default:"Sin enlace" }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6">
+                                    <div class="flex justify-center items-center gap-2">
+                                        <a href="{% url 'editar_proyecto' p.id %}"
+                                            class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all shadow-sm">
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </a>
+                                        <a href="{% url 'eliminar_proyecto' p.id %}"
+                                            onclick="return confirm('¿Estás seguro de eliminar este proyecto?')"
+                                            class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all shadow-sm">
+                                            <i class="fas fa-trash text-xs"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="p-20 text-center">
+                                    <i class="fas fa-folder-open text-slate-200 text-4xl mb-4 block"></i>
+                                    <p class="text-slate-400 font-bold uppercase tracking-widest text-xs italic">No has publicado proyectos aún</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            outline: none;
+        }
+        input:focus, textarea:focus {
+            background-color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+
+</body>
+
+</html>
